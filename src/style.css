@@ -358,8 +358,6 @@ button.stelle-inhalt:hover { background: var(--hover); }
   .stelle-text { flex: 1 1 9rem; padding-left: .9rem; hyphens: auto; }
   .stelle-knoepfe { min-height: 0; padding-left: calc(var(--einzug) + .3rem); }
 }
-/* Übergabe an die Lagekarte, solange es die App noch nicht gibt */
-.knopf.wartet { color: var(--grau); border-style: dashed; }
 
 /* Geräte verbinden – wie in den TZ-Apps mit Verbindung zum Einsatztagebuch */
 .koppel-code { display: grid; gap: .4rem; justify-items: center; border: 1px solid var(--linie); border-radius: var(--radius); padding: .8rem; }

@@ -4,7 +4,6 @@
 // Der Dialog „dlg-verbinden“ steht in index.html.
 
 import { CodeEingabe, codeZeigen } from './codeaustausch';
-import { LAGEKARTE_VORHANDEN, NOCH_NICHT } from './lagekarte';
 import { Angebot } from './offline';
 import { APP_NAME, LagekarteVerbindung, codeLesen, koppeln, type Kopplung, type QuelleApp } from './kopplung';
 
@@ -91,10 +90,6 @@ export function lagekarteGeraet(o: {
   }
 
   function oeffnen(): void {
-    if (!LAGEKARTE_VORHANDEN) {
-      o.melden(NOCH_NICHT, 8000);
-      return;
-    }
     if (!verbindung) status('');
     zeigen();
     if (!dlg.open) dlg.showModal();

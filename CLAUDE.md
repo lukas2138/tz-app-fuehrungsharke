@@ -44,10 +44,9 @@ Hier empfangen, dort gesendet (`src/fuehrungsharke.ts`). Änderungen immer in be
   `tz-fuehrungsharke-bruecke-bereit`, `tz-fuehrungsharke-tabs`, `tz-fuehrungsharke-ergebnis`, `tz-fuehrungsharke-keiner`.
 - `Stelle.id` einer übernommenen Einheit ist deren `Einheit.id`; daran wird sie beim nächsten Mal wiedererkannt.
 
-## Schnittstelle zur App Lagekarte (`tz-app-lagekarte`, noch nicht vorhanden, Issue #2)
+## Schnittstelle zur App Lagekarte (`tz-app-lagekarte`, Issue #2)
 
-Nachgebildet nach tz-app-kraefteuebersicht. Bis die Lagekarte Führungsharken annimmt, steht `LAGEKARTE_VORHANDEN` in `src/lagekarte.ts` auf `false`;
-beide Knöpfe zeigen dann nur einen Hinweis.
+Nachgebildet nach tz-app-kraefteuebersicht. Beide Seiten immer zusammen ändern.
 
 - Jede PDF enthält die eingebettete Datei `tz-fuehrungsharke.json`: `{ format: 'tz-fuehrungsharke', version: 1, exportiert, harken: [Harke] }`.
   In der PDF eines Standes steht genau eine Harke, deren `staende` nur diesen Stand enthält (`src/codec.ts`, Felder in `src/typen.ts`).

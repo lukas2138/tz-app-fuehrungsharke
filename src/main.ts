@@ -2,7 +2,7 @@ import './style.css';
 import { PDF_DATEN, TeileSammler, dateiInhalt, dateiLesen, linkFuer, lesen, qrInhalte, type Gelesen, type Teil } from './codec';
 import { empfangen, scannerAdresse, scannerKennungAusAdresse, verbinden, type Empfaenger, type Sender } from './fernscanner';
 import { lagekarteGeraet } from './geraete';
-import { LAGEKARTE_ADRESSE, LAGEKARTE_FENSTER, LAGEKARTE_VORHANDEN, LagekarteBruecke, NOCH_NICHT, anLagekarteUebergeben } from './lagekarte';
+import { LAGEKARTE_ADRESSE, LAGEKARTE_FENSTER, LagekarteBruecke, anLagekarteUebergeben } from './lagekarte';
 import { dateiName, pdfErzeugen } from './pdf';
 import { datenAuslesen } from './pdfdaten';
 import { herunterladen, qrPdf, qrPngSpeichern, qrSvg } from './qr';
@@ -1006,17 +1006,12 @@ const bruecke = new LagekarteBruecke(() => karteKnopfZeigen());
 
 function karteKnopfZeigen(): void {
   const tab = bruecke.tabs[0];
-  btnKarte.classList.toggle('wartet', !LAGEKARTE_VORHANDEN);
-  $('btn-verbinden').classList.toggle('wartet', !LAGEKARTE_VORHANDEN);
-  btnKarte.disabled = LAGEKARTE_VORHANDEN && !fertigerStand();
-  btnKarte.title = !LAGEKARTE_VORHANDEN
-    ? NOCH_NICHT
-    : !fertigerStand()
-      ? ERST_FERTIG
-      : tab
-        ? `Die Lagekarte ist bereits geöffnet${tab.einsatz ? ` („${tab.einsatz}“)` : ''} – die Harke geht in diesen Tab.`
-        : 'Öffnet die Lagekarte in einem neuen Tab.';
-  if (!LAGEKARTE_VORHANDEN) $('btn-verbinden').title = NOCH_NICHT;
+  btnKarte.disabled = !fertigerStand();
+  btnKarte.title = !fertigerStand()
+    ? ERST_FERTIG
+    : tab
+      ? `Die Lagekarte ist bereits geöffnet${tab.einsatz ? ` („${tab.einsatz}“)` : ''} – die Harke geht in diesen Tab.`
+      : 'Öffnet die Lagekarte in einem neuen Tab.';
 }
 
 function karteNeuerTab(s: Stand): void {
@@ -1036,10 +1031,6 @@ function karteNeuerTab(s: Stand): void {
 }
 
 function karteUebergeben(aufDiesemGeraet = false): void {
-  if (!LAGEKARTE_VORHANDEN) {
-    melden(NOCH_NICHT, 8000);
-    return;
-  }
   const s = fertigerStand();
   if (!s) {
     fehler(new Error(ERST_FERTIG));

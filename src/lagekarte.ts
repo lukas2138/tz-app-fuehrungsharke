@@ -13,16 +13,8 @@
 //   hier → Brücke: { art: 'tz-lagekarte-suchen' } | { art: 'tz-fuehrungsharke', pdf }
 //   Brücke → hier: { art: 'tz-lagekarte-bruecke-bereit' } | { art: 'tz-lagekarte-tabs', tabs } | { art: 'tz-lagekarte-ergebnis', ok, text } | { art: 'tz-lagekarte-keiner' }
 
-const ADRESSE_TEST = ((import.meta.env.VITE_LAGEKARTE_ADRESSE as string | undefined) ?? '').trim();
-
-/**
- * Die App „Lagekarte“ gibt es noch nicht (Issue #2). Sobald sie Führungsharken annimmt: auf `true` setzen und die Hinweise
- * „noch nicht verfügbar“ in anleitung.html und README.md entfernen. Mit VITE_LAGEKARTE_ADRESSE gilt sie als vorhanden (Test).
- */
-export const LAGEKARTE_VORHANDEN: boolean = false || !!ADRESSE_TEST;
-export const NOCH_NICHT = 'Die App „Lagekarte“ gibt es noch nicht. Bis dahin die Führungsharke als PDF sichern – die PDF enthält die Daten für eine spätere Übernahme.';
-
-export const LAGEKARTE_ADRESSE = ADRESSE_TEST || 'https://lagekarte.tz-lehrte.de/';
+/** Adresse der Lagekarte; zum Testen mit VITE_LAGEKARTE_ADRESSE änderbar */
+export const LAGEKARTE_ADRESSE = ((import.meta.env.VITE_LAGEKARTE_ADRESSE as string | undefined) ?? '').trim() || 'https://lagekarte.tz-lehrte.de/';
 
 /** Adressen, unter denen die Lagekarte läuft */
 export function lagekarteHerkunftErlaubt(origin: string): boolean {
@@ -50,7 +42,7 @@ export function anLagekarteUebergeben(fenster: Window, pdf: Promise<{ name: stri
     };
     const uhr = setTimeout(() => {
       ende();
-      fehler(new Error('Die Lagekarte hat nicht geantwortet. Bitte dort die PDF über „Führungsharke übernehmen“ einlesen.'));
+      fehler(new Error('Die Lagekarte hat nicht geantwortet. Bitte dort die PDF über „⤒ Einlesen“ übernehmen.'));
     }, wartezeit);
     const zu = setInterval(() => {
       if (fenster.closed) {
@@ -98,7 +90,7 @@ export class LagekarteBruecke {
   tabs: LagekarteTab[] = [];
 
   constructor(private readonly geaendert: () => void = () => undefined) {
-    if (!LAGEKARTE_VORHANDEN || typeof document === 'undefined') return;
+    if (typeof document === 'undefined') return;
     window.addEventListener('message', this.empfang);
     const f = document.createElement('iframe');
     f.src = new URL('bruecke.html', LAGEKARTE_ADRESSE).href;

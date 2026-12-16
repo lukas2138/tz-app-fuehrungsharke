@@ -19,7 +19,8 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
 - **PDF** (DIN A4 hoch, Vektoren) nach Vorlage, bei Bedarf verkleinert oder auf mehreren Blättern. Sie enthält die Daten als eingebettete Datei
   `tz-fuehrungsharke.json` und lässt sich wieder einlesen.
 - **Weitergabe**: PDF teilen (Teilen-Menü), Link, QR-Code (mehrteilig bei großen Harken), QR-Codes als PDF, Handy als QR-Scanner für den PC.
-- **Übergabe an die Lagekarte** (`tz-app-lagekarte`): vorbereitet, aber **noch nicht verfügbar**, weil es die App noch nicht gibt (Issue #2).
+- **Übergabe an die Lagekarte** (`tz-app-lagekarte`): auf demselben Gerät, auf einem anderen Gerät mit kurzem Code und ohne Internet per QR-Code, Datei
+  oder Handscanner.
 - Helles/dunkles Layout, offline-fähig (PWA), Sicherung aller Harken als Datei.
 
 ## Aufbau
@@ -42,7 +43,7 @@ In den Repository-Einstellungen muss unter *Settings → Pages → Source* „Gi
 | `src/pdf.ts` | PDF nach Vorlage (A4 hoch) mit pdf-lib |
 | `src/pdfdaten.ts` | Daten in der PDF einbetten/auslesen (gleichlautend mit tz-app-meldung) |
 | `src/codec.ts` | Link/QR-Kodierung, Datei |
-| `src/lagekarte.ts` | Übergabe an die Lagekarte (postMessage), Schalter `LAGEKARTE_VORHANDEN` |
+| `src/lagekarte.ts` | Übergabe an die Lagekarte (postMessage) |
 | `src/kopplung.ts`, `src/geraete.ts` | Verbindung zur Lagekarte auf einem anderen Gerät (PeerJS/WebRTC) |
 | `src/offline.ts`, `src/codeaustausch.ts` | Kopplung ohne Internet |
 | `src/fernscanner.ts`, `src/qr.ts`, `src/qrleser.ts` | Handy als Scanner, QR-Codes erzeugen und lesen |
