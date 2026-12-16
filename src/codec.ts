@@ -46,7 +46,7 @@ function kompakt(s: Stand): unknown {
     s: s.stellen.map((x) => {
       const w = [
         x.id, platz.get(x.ueber) ?? 0, x.z, x.name, x.traeger, x.zusatz.join(','), ...x.st, x.ruf, x.funk === 'r' ? 'r' : '', x.kanal, x.hoch, x.runter, x.mobil,
-        x.herkunft, x.bemerkung,
+        x.herkunft, x.bemerkung, x.betrieb.some(Boolean) ? x.betrieb.join(',') : '',
       ];
       while (w.length && !w.at(-1)) w.pop();
       return w;
@@ -66,7 +66,7 @@ function langform(o: unknown): Stand {
     h: r.h,
     stellen: roh.map((w) => ({
       id: w[0], ueber: roh[Number(w[1]) - 1]?.[0], z: w[2], name: w[3], traeger: w[4], zusatz: String(w[5] ?? '').split(','), st: w.slice(6, 9), ruf: w[9], funk: w[10],
-      kanal: w[11], hoch: w[12], runter: w[13], mobil: w[14], herkunft: w[15], bemerkung: w[16],
+      kanal: w[11], hoch: w[12], runter: w[13], mobil: w[14], herkunft: w[15], bemerkung: w[16], betrieb: String(w[17] ?? '').split(','),
     })),
   });
   if (!s || !s.h) throw new Error('Ungültige Daten');

@@ -11,17 +11,17 @@ import { KATEGORIEN, ZEICHEN, halbeHoehe, mitTraeger, suchen, zeichen, zeichenSv
 const T = (hm: string): string => `2026-12-16T${hm}:00.000Z`;
 
 function stelle(id: string, ueber = '', teil: Partial<Stelle> = {}): Stelle {
-  return { id, ueber, z: 'THW_Einheiten/Bergungsgruppe', traeger: '', zusatz: [], name: id, st: ['', '', ''], ruf: '', funk: 'k', kanal: '', hoch: '', runter: '', mobil: '', herkunft: '', bemerkung: '', ...teil };
+  return { id, ueber, z: 'THW_Einheiten/Bergungsgruppe', traeger: '', zusatz: [], name: id, st: ['', '', ''], ruf: '', funk: 'k', kanal: '', hoch: '', runter: '', betrieb: ['', '', ''], mobil: '', herkunft: '', bemerkung: '', ...teil };
 }
 /** Harke der Vorlage */
 const vorlage = (): Stelle[] => [
   stelle('el', '', { z: 'Führungsstellen/EL', traeger: 'FW', zusatz: ['THW_Personen/Fachberater'], name: 'Einsatzleitung' }),
   stelle('eal', 'el', { z: 'Führungsstellen/EAL', traeger: 'FW', zusatz: ['THW_Personen/Fachberater'], ruf: 'Florian Kirchplatz 11', kanal: '462 UG', hoch: '', runter: '31 WU', mobil: '0152 / 123 45 67' }),
-  stelle('ueal', 'eal', { z: 'Führungsstellen/UEAL', traeger: 'THW', kanal: '462 UG', hoch: '31 WU', runter: '55 WU' }),
+  stelle('ueal', 'eal', { z: 'Führungsstellen/UEAL', traeger: 'THW', kanal: '462', hoch: '31', runter: '55', betrieb: ['GU', 'WU', 'WU'] }),
   stelle('tz', 'ueal', { z: 'THW_Einheiten/Technischer_Zug', zusatz: ['THW_Einheiten/Zugtrupp'], st: ['1', '3', '18'] }),
   stelle('b1', 'tz'),
   stelle('b2', 'tz'),
-  stelle('i', 'tz', { z: 'THW_Einheiten/FGr_Infrastruktur', funk: 'r', kanal: 'TMO 1', bemerkung: 'Zeile 1\nZeile 2' }),
+  stelle('i', 'tz', { z: 'THW_Einheiten/FGr_Infrastruktur', funk: 'r', kanal: '1', runter: '608', betrieb: ['TMO', '', 'DMO'], bemerkung: 'Zeile 1\nZeile 2' }),
 ];
 const neu = (teil: Partial<Harke> = {}): Harke => ({ id: 'u1', einsatz: 'Hochwasser', stellen: vorlage(), staende: [], erstellt: T('08:00'), ...teil });
 const klon = <X>(x: X): X => structuredClone(x);
@@ -63,8 +63,20 @@ describe('Harke', () => {
     expect(funkText(stelle('a', '', { kanal: '462 UG', hoch: '31 WU', runter: '55 WU' }))).toBe('Kanal 462 UG / ↑31 WU / ↓55 WU');
     expect(funkText(stelle('a', '', { funk: 'r', hoch: 'TMO 1' }))).toBe('Rufgruppe ↑TMO 1');
     expect(funkText(stelle('a', '', { funk: 'r' }))).toBe('');
+    expect(funkText(stelle('a', '', { kanal: '462', hoch: '31', runter: '55', betrieb: ['GU', 'WO', 'W'] }))).toBe('Kanal 462 G/U / ↑31 W/O / ↓55 W');
+    expect(funkText(stelle('a', '', { funk: 'r', kanal: '1', hoch: '', runter: '608', betrieb: ['TMO', '', 'DMO'] }))).toBe('Rufgruppe TMO 1 / ↓DMO 608');
+  });
+  it('Betriebsart muss zur Funkart passen', () => {
+    const b = (funk: string, betrieb: unknown): unknown => normalisieren({ id: 'x', stellen: [{ id: 'a', funk, betrieb }] })?.stellen[0]?.betrieb;
+    expect(b('k', ['GO', 'TMO', 'XU'])).toEqual(['GO', '', '']);
+    expect(b('r', ['GO', 'TMO', 'DMO'])).toEqual(['', 'TMO', 'DMO']);
+    expect(b('k', undefined)).toEqual(['', '', '']);
   });
 });
+
+/** erzeugt mit der Fassung vor Issue #5 */
+const ALTER_LINK =
+  'https://fuehrungsharke.tz-lehrte.de/#s=bcwxDsIwDADAr1SeIxEnaWi7MQALa8VQdUialAxRBtJ0APEzNj6G6Yxl2SfL9hNW6JBBgQ5MXIBBIiF1T_2wTR6kUMTKyYHM58b5Vhvn9saIqZ4nrCWFNUpwzXVjiVZI8fPEncJWayu9pcMaUdGbDN0wgAHGGZw-73Av6Zbz4mP0aXe80MZW_qbSourPBInVtYdxfH0B';
 
 describe('Stände', () => {
   it('Fertigstellen schreibt fest, der Arbeitsstand bleibt änderbar', async () => {
@@ -78,6 +90,13 @@ describe('Stände', () => {
     expect(s.stellen).toHaveLength(7);
     expect((await fertigstellen(u, T('10:00'))).nr).toBe('2');
     await expect(fertigstellen(neu({ stellen: [] }))).rejects.toThrow('mindestens eine');
+  });
+  it('Stände aus der Zeit vor der Betriebsart bleiben gültig', async () => {
+    const alt = ALTER_LINK;
+    const g = lesen(alt);
+    if (g.art !== 'stand') throw new Error('kein Stand');
+    expect(g.stand.stellen[0]).toMatchObject({ kanal: '462 UG', betrieb: ['', '', ''] });
+    expect((await pruefen(g.stand)).ok).toBe(true);
   });
   it('erkennt Veränderungen an jeder Angabe', async () => {
     const s = await fertigstellen(neu(), T('09:00'));

@@ -99,10 +99,15 @@ export function staerkeSumme(stellen: Stelle[]): StaerkeTeile | null {
 
 export const FUNK_NAME = { k: 'Kanal', r: 'Rufgruppe' } as const;
 
-/** Funkangaben wie in der Vorlage, z. B. „Kanal 462 UG / ↑31 WU / ↓55 WU“; leer, wenn nichts eingetragen ist */
+/** Funkangaben wie in der Vorlage, z. B. „Kanal 462 G/U / ↑31 W/U / ↓55 W/U“ oder „Rufgruppe TMO 607“; leer, wenn nichts eingetragen ist */
 export function funkText(s: Stelle): string {
-  const teile = [s.kanal.trim(), s.hoch.trim() && '↑' + s.hoch.trim(), s.runter.trim() && '↓' + s.runter.trim()].filter(Boolean);
-  return teile.length ? `${FUNK_NAME[s.funk]} ${teile.join(' / ')}` : '';
+  const teile = [s.kanal, s.hoch, s.runter].map((wert, i) => {
+    const b = s.betrieb[i] ?? '';
+    const t = (s.funk === 'r' ? [b, wert.trim()] : [wert.trim(), [...b].join('/')]).filter(Boolean).join(' ');
+    return t && ['', '↑', '↓'][i] + t;
+  });
+  const da = teile.filter(Boolean);
+  return da.length ? `${FUNK_NAME[s.funk]} ${da.join(' / ')}` : '';
 }
 
 /** Angaben unter der Bezeichnung, in der Reihenfolge der Vorlage (ohne Bemerkung) */
@@ -113,6 +118,8 @@ export const angaben = (s: Stelle): string[] =>
 
 const stelleWerte = (s: Stelle): unknown[] => [
   s.id, s.ueber, s.z, s.traeger, s.zusatz, s.name, ...s.st, s.ruf, s.funk, s.kanal, s.hoch, s.runter, s.mobil, s.herkunft, s.bemerkung,
+  // erst nachträglich eingeführt (Issue #5): ohne Betriebsart bleibt die Prüfsumme älterer Stände gültig
+  ...(s.betrieb.some(Boolean) ? [s.betrieb] : []),
 ];
 const inhalt = (o: { einsatz: string; stellen: Stelle[] }): string => JSON.stringify([o.einsatz, o.stellen.map(stelleWerte)]);
 

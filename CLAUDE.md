@@ -17,7 +17,7 @@ Ausnahme: rein interne Änderungen ohne sichtbare Auswirkung (Refactoring, Tests
 - `npm run build` (Typprüfung + Tests + Build) muss vor dem Push durchlaufen.
 - Link und QR-Code verwenden die feste Adresse `https://fuehrungsharke.tz-lehrte.de/` (`src/codec.ts`, `APP_ADRESSE`).
 - Vom Nutzer entschieden: Layout nach der Vorlage „Führungsharke“, aber ohne die drei farbigen Kästen rechts (sie haben keine Bedeutung); Funk analog
-  (Kanal) und digital (Rufgruppe); PDF in DIN A4 hoch; Einheiten aus der Kräfteübersicht auch per Knopf übernehmbar.
+  (Kanal, Sprechart G/W, Band O/U, geschrieben G/O, G/U, W/O, W/U) und digital (Rufgruppe, Betriebsmodus DMO/TMO); PDF in DIN A4 hoch; Einheiten aus der Kräfteübersicht auch per Knopf übernehmbar.
 - Einheiten werden nur einmal erfasst: in der Kräfteübersicht. Übergeordnete Führungsstellen werden hier von Hand ergänzt.
 - Ergänzt gegenüber der Vorlage: Rahmen und Titelzeile mit Einsatz und Stand wie in der Kräfteübersicht, Bezeichnung, Stärke, Herkunft, Bemerkung, Gesamtstärke.
 - Schreibweise der Stärke (`F/UF/H=Gesamt`, Gesamt unterstrichen) und Kennungen der Zeichen sind wie in tz-app-schadenkonten und tz-app-kraefteuebersicht.

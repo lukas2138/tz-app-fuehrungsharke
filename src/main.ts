@@ -9,7 +9,7 @@ import { herunterladen, qrPdf, qrPngSpeichern, qrSvg } from './qr';
 import { KameraLeser, codeAusDatei, kameraVerfuegbar } from './qrleser';
 import * as speicher from './speicher';
 import './thema';
-import { ZUSATZ_MAX, staerkeZahl, type Harke, type Stand, type Stelle } from './typen';
+import { ZUSATZ_MAX, staerkeZahl, type Betrieb, type Harke, type Stand, type Stelle } from './typen';
 import {
   FUNK_NAME, alsHarke, angaben, arbeitsstand, ast, einsatzName, entfernen, fertigstellen, nachbar, naechsteNr, passenderStand, pruefen, setzen, staerkeSumme, staerkeTeile,
   standName, verschieben, zeilen, zusammenfuehren, type StaerkeTeile,
@@ -300,13 +300,27 @@ function zeichenZeigen(): void {
 function staerkeZeigen(): void {
   $('st-st').innerHTML = staerkeHtml(staerkeTeile(entwurf.st)) || '–';
 }
+const funkFeld = $('st-funk-feld');
+/** Betriebsarten der gerade nicht gewählten Funkart – beim Zurückschalten sind sie wieder da */
+let betriebAndere: Betrieb = ['', '', ''];
+
 function funkZeigen(): void {
   $('st-kanal-name').textContent = FUNK_NAME[entwurf.funk];
+  for (const el of funkFeld.querySelectorAll<HTMLElement>('[data-nur]')) el.hidden = el.dataset.nur !== entwurf.funk;
+  for (const el of funkFeld.querySelectorAll('.funk-zeile')) el.classList.toggle('digital', entwurf.funk === 'r');
+  const setzeWahl = (art: string, wert: (b: string) => string): void => {
+    for (const el of funkFeld.querySelectorAll<HTMLSelectElement>(`select[data-${art}]`)) el.value = wert(entwurf.betrieb[Number(el.dataset[art])] ?? '');
+  };
+  const analog = entwurf.funk === 'k';
+  setzeWahl('sprech', (b) => (analog ? (/[GW]/.exec(b)?.[0] ?? '') : ''));
+  setzeWahl('band', (b) => (analog ? (/[OU]/.exec(b)?.[0] ?? '') : ''));
+  setzeWahl('modus', (b) => (analog ? '' : b));
 }
 
 function stelleOeffnen(e: Stelle, neu: boolean): void {
   entwurf = structuredClone(e);
   entwurfNeu = neu;
+  betriebAndere = ['', '', ''];
   $('st-titel').textContent = neu ? 'Stelle oder Einheit hinzufügen' : 'Stelle oder Einheit bearbeiten';
   $('st-entfernen').hidden = neu;
   for (const f of TEXTFELDER) feld[f].value = e[f];
@@ -329,9 +343,19 @@ for (const f of TEXTFELDER) feld[f].addEventListener('input', () => (entwurf[f] 
 feld.traeger.addEventListener('input', zeichenZeigen);
 stUeber.addEventListener('change', () => (entwurf.ueber = stUeber.value));
 stFunk.addEventListener('change', () => {
-  entwurf.funk = stFunk.value === 'r' ? 'r' : 'k';
+  const funk = stFunk.value === 'r' ? 'r' : 'k';
+  if (funk === entwurf.funk) return;
+  entwurf.funk = funk;
+  [entwurf.betrieb, betriebAndere] = [betriebAndere, entwurf.betrieb];
   funkZeigen();
 });
+for (const el of funkFeld.querySelectorAll<HTMLSelectElement>('.funk-zeile select')) {
+  el.addEventListener('change', () => {
+    const i = Number(el.dataset.sprech ?? el.dataset.band ?? el.dataset.modus);
+    const wahl = (art: string): string => funkFeld.querySelector<HTMLSelectElement>(`[data-${art}="${i}"]`)?.value ?? '';
+    entwurf.betrieb[i] = entwurf.funk === 'r' ? wahl('modus') : wahl('sprech') + wahl('band');
+  });
+}
 stStaerke.forEach((f, i) =>
   f.addEventListener('input', () => {
     f.value = staerkeZahl(f.value);

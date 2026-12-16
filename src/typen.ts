@@ -7,6 +7,8 @@ export type Staerke = [string, string, string];
 /** Höchstzahl der Zeichen neben dem Hauptzeichen, z. B. Fachberater oder Zugtrupp */
 export const ZUSATZ_MAX = 3;
 
+export type Betrieb = [kanal: string, hoch: string, runter: string];
+
 /** Führungsstelle, Einheit oder Person in der Harke */
 export interface Stelle {
   /** bleibt über alle Stände gleich; bei übernommenen Einheiten die Kennung aus der Kräfteübersicht */
@@ -29,6 +31,11 @@ export interface Stelle {
   kanal: string;
   hoch: string;
   runter: string;
+  /**
+   * Betriebsart zu kanal, hoch und runter. Analog: Sprechart (G, W) und Band (O, U), z. B. „GU“; digital: „DMO“ oder „TMO“.
+   * Nicht gewählt = leer bzw. Buchstabe fehlt.
+   */
+  betrieb: Betrieb;
   mobil: string;
   herkunft: string;
   bemerkung: string;
@@ -73,6 +80,13 @@ export function alsStaerke(v: unknown): Staerke {
   return [staerkeZahl(st[0]), staerkeZahl(st[1]), staerkeZahl(st[2])];
 }
 
+const BETRIEB = { k: /^[GW]?[OU]?$/, r: /^(DMO|TMO)?$/ } as const;
+/** Nur Betriebsarten, die zur Funkart passen */
+export function alsBetrieb(v: unknown, funk: Stelle['funk']): Betrieb {
+  const w = Array.isArray(v) ? v : [];
+  return [0, 1, 2].map((i) => (BETRIEB[funk].test(str(w[i])) ? str(w[i]) : '')) as Betrieb;
+}
+
 function alsStelle(r: Record<string, unknown>): Stelle {
   return {
     id: str(r.id),
@@ -87,6 +101,7 @@ function alsStelle(r: Record<string, unknown>): Stelle {
     kanal: str(r.kanal),
     hoch: str(r.hoch),
     runter: str(r.runter),
+    betrieb: alsBetrieb(r.betrieb, r.funk === 'r' ? 'r' : 'k'),
     mobil: str(r.mobil),
     herkunft: str(r.herkunft),
     bemerkung: str(r.bemerkung),

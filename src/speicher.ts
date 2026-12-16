@@ -50,6 +50,6 @@ export function leer(): Harke {
 export function leereStelle(ueber: string): Stelle {
   // kurze Kennung: sie steht in jedem QR-Code
   return {
-    id: neueId().slice(0, 8), ueber, z: '', traeger: '', zusatz: [], name: '', st: ['', '', ''], ruf: '', funk: 'k', kanal: '', hoch: '', runter: '', mobil: '', herkunft: '', bemerkung: '',
+    id: neueId().slice(0, 8), ueber, z: '', traeger: '', zusatz: [], name: '', st: ['', '', ''], ruf: '', funk: 'k', kanal: '', hoch: '', runter: '', betrieb: ['', '', ''], mobil: '', herkunft: '', bemerkung: '',
   };
 }

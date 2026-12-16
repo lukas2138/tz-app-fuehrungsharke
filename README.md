@@ -12,7 +12,7 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
 
 - **Harke wie Vorlage**: beliebig viele Ebenen, Verbindungslinien, Reihenfolge und Unterstellung jederzeit änderbar.
 - **Je Stelle oder Einheit**: taktisches Zeichen (Führungsstellen mit Träger, z. B. FW oder THW), bis zu drei Zeichen daneben, Bezeichnung, Funkrufname,
-  Kanal oder Rufgruppe mit ↑ und ↓, Mobilnummer, Stärke (`F/UF/H=Gesamt`), Herkunft, Bemerkung. Summe der Stärken.
+  Kanal (mit Sprechart G/W und Band O/U) oder Rufgruppe (mit TMO/DMO), jeweils auch ↑ und ↓, Mobilnummer, Stärke (`F/UF/H=Gesamt`), Herkunft, Bemerkung. Summe der Stärken.
 - **430 taktische Zeichen** für Stellen, Einheiten und Personen mit Suche und Kategorien.
 - **Übernahme aus der Kräfteübersicht** (`tz-app-kraefteuebersicht`): per Knopf auf demselben Gerät, per PDF, Datei, Link oder QR-Code.
 - **Arbeitsstand und Stände**: laufend änderbar; „Fertigstellen“ schreibt den jetzigen Stand mit Datum/Uhrzeit und Prüfsumme (SHA-256) fest.

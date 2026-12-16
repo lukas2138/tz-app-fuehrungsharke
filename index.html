@@ -125,16 +125,49 @@
           <input id="st-mobil" type="tel" autocomplete="off" maxlength="40">
         </label>
       </div>
-      <div class="feldreihe funk-reihe">
+      <div class="funk" id="st-funk-feld">
         <label class="feld">Funk
           <select id="st-funk">
-            <option value="k">Kanal (analog)</option>
-            <option value="r">Rufgruppe (digital)</option>
+            <option value="k">Analog (Kanal)</option>
+            <option value="r">Digital (Rufgruppe)</option>
           </select>
         </label>
-        <label class="feld"><span id="st-kanal-name">Kanal</span> <input id="st-kanal" autocomplete="off" maxlength="40"></label>
-        <label class="feld">↑ zur Führung <input id="st-hoch" autocomplete="off" maxlength="40"></label>
-        <label class="feld">↓ zu Unterstellten <input id="st-runter" autocomplete="off" maxlength="40"></label>
+        <div class="funk-zeile">
+          <label class="feld"><span id="st-kanal-name">Kanal</span><input id="st-kanal" autocomplete="off" maxlength="40"></label>
+          <label class="feld" data-nur="k">Sprechart
+            <select data-sprech="0"><option value="">–</option><option value="G">G (Gegensprechen)</option><option value="W">W (Wechselsprechen)</option></select>
+          </label>
+          <label class="feld" data-nur="k">Band
+            <select data-band="0"><option value="">–</option><option value="O">O (Oberband)</option><option value="U">U (Unterband)</option></select>
+          </label>
+          <label class="feld" data-nur="r">Betriebsmodus
+            <select data-modus="0"><option value="">–</option><option value="TMO">TMO</option><option value="DMO">DMO</option></select>
+          </label>
+        </div>
+        <div class="funk-zeile">
+          <label class="feld">↑ zur Führung<input id="st-hoch" autocomplete="off" maxlength="40"></label>
+          <label class="feld" data-nur="k">Sprechart
+            <select data-sprech="1"><option value="">–</option><option value="G">G (Gegensprechen)</option><option value="W">W (Wechselsprechen)</option></select>
+          </label>
+          <label class="feld" data-nur="k">Band
+            <select data-band="1"><option value="">–</option><option value="O">O (Oberband)</option><option value="U">U (Unterband)</option></select>
+          </label>
+          <label class="feld" data-nur="r">Betriebsmodus
+            <select data-modus="1"><option value="">–</option><option value="TMO">TMO</option><option value="DMO">DMO</option></select>
+          </label>
+        </div>
+        <div class="funk-zeile">
+          <label class="feld">↓ zu Unterstellten<input id="st-runter" autocomplete="off" maxlength="40"></label>
+          <label class="feld" data-nur="k">Sprechart
+            <select data-sprech="2"><option value="">–</option><option value="G">G (Gegensprechen)</option><option value="W">W (Wechselsprechen)</option></select>
+          </label>
+          <label class="feld" data-nur="k">Band
+            <select data-band="2"><option value="">–</option><option value="O">O (Oberband)</option><option value="U">U (Unterband)</option></select>
+          </label>
+          <label class="feld" data-nur="r">Betriebsmodus
+            <select data-modus="2"><option value="">–</option><option value="TMO">TMO</option><option value="DMO">DMO</option></select>
+          </label>
+        </div>
       </div>
       <div class="feldreihe staerke-reihe">
         <label class="feld">Führer <input id="st-st0" inputmode="numeric" maxlength="3" autocomplete="off"></label>
