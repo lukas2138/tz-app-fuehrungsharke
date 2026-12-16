@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Führungsharke – TZ-App</title>
+  <meta name="description" content="Führungsharke mit taktischen Zeichen erstellen und weitergeben – PDF (DIN A4), Link und QR-Code. Daten bleiben lokal im Browser.">
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="kopf">
+    <button class="nur-mobil knopf-flach" id="btn-liste" aria-label="Liste anzeigen">☰</button>
+    <a class="knopf-start" id="btn-apps" href="https://lukas2138.github.io/tz-app-startseite/" title="Zur Übersicht aller TZ-Apps">←&nbsp;<span class="nur-breit">Alle </span>Apps</a>
+    <a class="knopf-start" id="btn-anleitung" href="anleitung.html" title="Anleitung: Nutzung und Möglichkeiten der App"><span class="nur-breit">Anleitung</span><span class="nur-schmal">?</span></a>
+    <h1>Führungsharke</h1>
+    <span class="kopf-hinweis">Daten bleiben lokal auf diesem Gerät</span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf primaer" id="btn-neu"><span class="nur-breit">+ Neue Harke</span><span class="nur-schmal">+ Neu</span></button>
+  </header>
+
+  <div class="raster">
+    <aside class="liste" id="liste">
+      <h2>Führungsharken</h2>
+      <ul id="harken"></ul>
+      <div class="liste-aktionen">
+        <h3>Weitergabe empfangen</h3>
+        <button class="knopf" id="btn-qr-lesen">▦ QR-Code einlesen</button>
+        <label class="knopf">⤒ Harke einlesen (PDF/Datei)<input type="file" id="datei-import" accept="application/pdf,.pdf,application/json,.json,text/plain,.txt" hidden></label>
+        <h3>Sicherung</h3>
+        <button class="knopf" id="btn-alle-sichern">⤓ Alle als Datei sichern</button>
+        <p class="hinweis">Eingelesene Harken erscheinen hier in der Liste.</p>
+      </div>
+    </aside>
+
+    <main class="editor" id="editor">
+      <section class="karte">
+        <div class="abschnitt-kopf">
+          <h2>Führungsharke</h2>
+          <div class="status">
+            <span class="marke grau" id="stand">Arbeitsstand</span>
+            <span class="marke" id="pruef" hidden></span>
+            <span class="marke grau" id="herkunft" hidden>Eingelesen</span>
+          </div>
+        </div>
+        <div class="feldreihe">
+          <label class="feld feld-breit">Einsatz
+            <input id="f-einsatz" autocomplete="off" maxlength="80">
+          </label>
+          <label class="feld feld-stand">Angezeigt
+            <select id="f-stand"></select>
+          </label>
+        </div>
+        <div class="stand-hinweis" id="stand-hinweis" hidden>
+          <span>Festgeschriebener Stand – nur Ansicht.</span>
+          <button class="knopf" id="btn-arbeitsstand">Zum Arbeitsstand</button>
+          <button class="knopf" id="btn-uebernehmen">↺ Als Arbeitsstand übernehmen</button>
+        </div>
+      </section>
+
+      <section class="karte">
+        <div class="abschnitt-kopf">
+          <h2>Harke</h2>
+          <span class="harke-summe" id="harke-summe"></span>
+        </div>
+        <ul class="harke" id="harke"></ul>
+        <div class="aktionen harke-aktionen" id="harke-aktionen">
+          <button class="knopf" id="btn-stelle">+ Stelle oder Einheit</button>
+          <button class="knopf" id="btn-kraefte">⤒ Aus Kräfteübersicht übernehmen</button>
+        </div>
+      </section>
+
+      <section class="karte aktionen" id="aktionen-entwurf">
+        <button class="knopf primaer" id="btn-fertig">✔ Fertigstellen</button>
+        <span class="hinweis" id="fertig-hinweis"></span>
+      </section>
+
+      <section class="karte aktionen">
+        <button class="knopf primaer" id="btn-pdf">⤓ PDF</button>
+        <button class="knopf" id="btn-drucken">⎙ Drucken</button>
+        <button class="knopf" id="btn-pdf-teilen" hidden>↗ PDF teilen …</button>
+        <button class="knopf" id="btn-teilen">▦ Link &amp; QR-Code</button>
+        <button class="knopf" id="btn-lagekarte">→ An Lagekarte übergeben</button>
+        <button class="knopf" id="btn-verbinden">⇆ <span id="btn-verbinden-text">Mit Lagekarte verbinden</span></button>
+        <span class="trenner"></span>
+        <button class="knopf gefahr" id="btn-loeschen">Vom Gerät löschen</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-stelle" class="dialog dialog-mittel">
+    <form method="dialog" class="dialog-kopf">
+      <h2 id="st-titel">Stelle oder Einheit</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <form id="st-form" class="eh-form">
+      <div class="eh-oben">
+        <button class="zeichen-knopf" id="st-zeichen" type="button" title="Taktisches Zeichen wählen"></button>
+        <div class="eh-felder">
+          <label class="feld">Bezeichnung
+            <input id="st-name" autocomplete="off" maxlength="80">
+          </label>
+          <label class="feld">Unterstellt unter
+            <select id="st-ueber"></select>
+          </label>
+        </div>
+      </div>
+      <div class="feldreihe">
+        <label class="feld feld-traeger" id="st-traeger-feld">Träger (steht im Zeichen)
+          <input id="st-traeger" autocomplete="off" maxlength="8" list="traeger-liste" placeholder="z. B. FW">
+          <datalist id="traeger-liste"><option value="FW"><option value="THW"><option value="RD"><option value="KatS"><option value="POL"><option value="BW"></datalist>
+        </label>
+        <div class="feld feld-breit">Zeichen daneben, z. B. Fachberater oder Zugtrupp
+          <div class="zusatz" id="st-zusatz"></div>
+        </div>
+      </div>
+      <div class="feldreihe">
+        <label class="feld feld-breit">Funkrufname
+          <input id="st-ruf" autocomplete="off" maxlength="60" placeholder="z. B. Heros Lehrte 21/10">
+        </label>
+        <label class="feld feld-breit">Mobil
+          <input id="st-mobil" type="tel" autocomplete="off" maxlength="40">
+        </label>
+      </div>
+      <div class="feldreihe funk-reihe">
+        <label class="feld">Funk
+          <select id="st-funk">
+            <option value="k">Kanal (analog)</option>
+            <option value="r">Rufgruppe (digital)</option>
+          </select>
+        </label>
+        <label class="feld"><span id="st-kanal-name">Kanal</span> <input id="st-kanal" autocomplete="off" maxlength="40"></label>
+        <label class="feld">↑ zur Führung <input id="st-hoch" autocomplete="off" maxlength="40"></label>
+        <label class="feld">↓ zu Unterstellten <input id="st-runter" autocomplete="off" maxlength="40"></label>
+      </div>
+      <div class="feldreihe staerke-reihe">
+        <label class="feld">Führer <input id="st-st0" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+        <label class="feld">Unterführer <input id="st-st1" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+        <label class="feld">Helfer <input id="st-st2" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+        <div class="feld">Stärke <output id="st-st"></output></div>
+      </div>
+      <label class="feld">Herkunft
+        <input id="st-herkunft" autocomplete="off" maxlength="60" placeholder="z. B. OV Lehrte">
+      </label>
+      <label class="feld">Bemerkung
+        <textarea id="st-bemerkung" rows="2" maxlength="200"></textarea>
+      </label>
+      <div class="aktionen dialog-fuss">
+        <button class="knopf gefahr" id="st-entfernen" type="button">Entfernen</button>
+        <span class="trenner"></span>
+        <button class="knopf" id="st-abbrechen" type="button">Abbrechen</button>
+        <button class="knopf primaer" id="st-ok" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-kraefte" class="dialog dialog-mittel">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Aus Kräfteübersicht übernehmen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div id="kr-quelle" class="eh-form">
+      <p class="hinweis">Einheiten aus der App „Kräfteübersicht“ hier einordnen. Läuft sie auf diesem Gerät, geht es auch dort mit „→ An Führungsharke übergeben“.</p>
+      <div class="aktionen">
+        <label class="knopf">🗎 PDF oder Datei wählen<input type="file" id="kr-datei" accept="application/pdf,.pdf,application/json,.json" hidden></label>
+        <button class="knopf" id="kr-qr" type="button">▦ QR-Code einlesen</button>
+      </div>
+      <form id="kr-link-form" class="link-reihe">
+        <label class="feld feld-breit">Link der Kräfteübersicht
+          <input id="kr-link" autocomplete="off" spellcheck="false" placeholder="https://kraefteuebersicht.tz-lehrte.de/#s=…">
+        </label>
+        <button class="knopf" type="submit">Link einlesen</button>
+      </form>
+    </div>
+    <form id="kr-wahl" class="eh-form" hidden>
+      <label class="feld" id="kr-welche-feld">Kräfteübersicht
+        <select id="kr-welche"></select>
+      </label>
+      <p class="hinweis" id="kr-einsatz"></p>
+      <label class="feld">Neue Einheiten unterstellen unter
+        <select id="kr-ueber"></select>
+      </label>
+      <div class="aktionen">
+        <button class="knopf klein" id="kr-alle" type="button">Alle auswählen</button>
+        <button class="knopf klein" id="kr-keine" type="button">Keine auswählen</button>
+      </div>
+      <ul class="kr-liste" id="kr-liste"></ul>
+      <div class="aktionen dialog-fuss">
+        <button class="knopf" id="kr-abbrechen" type="button">Abbrechen</button>
+        <button class="knopf primaer" id="kr-ok" type="submit">Übernehmen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-zeichen" class="dialog">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Taktisches Zeichen wählen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div class="zeichen-filter">
+      <input type="search" id="z-suche" placeholder="Suchen, z. B. UEAL, Technischer Zug, Fachberater …" aria-label="Zeichen suchen" autocomplete="off">
+      <select id="z-kategorie" aria-label="Kategorie"></select>
+      <button class="knopf" id="z-ohne" type="button">Ohne Zeichen</button>
+    </div>
+    <div class="zeichen-raster" id="z-raster"></div>
+  </dialog>
+
+  <dialog id="dlg-fertig" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Stand fertigstellen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>„<strong id="fertig-name"></strong>“ wird als <strong>Stand <span id="fertig-nr"></span></strong> festgeschrieben. Dieser Stand lässt sich danach nicht mehr ändern; am Arbeitsstand kann weitergearbeitet werden.</p>
+    <label class="feld">Datum/Uhrzeit des Standes
+      <input type="datetime-local" id="fertig-zeit">
+      <span>Leer lassen: wird auf jetzt gesetzt.</span>
+    </label>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="fertig-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="fertig-ok">Fertigstellen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-uebernehmen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Als Arbeitsstand übernehmen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p><strong id="ueb-name"></strong> ersetzt den jetzigen Arbeitsstand.</p>
+    <p class="hinweis" id="ueb-warnung"></p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="ueb-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="ueb-ok">Übernehmen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-teilen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Link &amp; QR-Code</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Wer den Link öffnet oder die QR-Codes einliest, bekommt diesen Stand auf sein Gerät. Die Daten stehen hinter dem „#“ und werden nicht an einen Server übertragen.</p>
+    <p class="hinweis" id="teilen-umfang"></p>
+    <div class="qr" id="qr"></div>
+    <div class="blaettern" id="qr-blaettern">
+      <button class="knopf" id="qr-zurueck" aria-label="vorheriger Code">‹</button>
+      <span id="qr-stand"></span>
+      <button class="knopf" id="qr-weiter" aria-label="nächster Code">›</button>
+    </div>
+    <textarea id="link" rows="3" readonly></textarea>
+    <div class="aktionen">
+      <button class="knopf primaer" id="btn-link-kopieren">Link kopieren</button>
+      <button class="knopf" id="btn-link-teilen" hidden>Link teilen …</button>
+      <button class="knopf" id="btn-qr-png">QR-Code als PNG</button>
+      <button class="knopf" id="btn-qr-pdf">QR-Codes als PDF</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-offline" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Ohne Internet koppeln</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Beide Geräte müssen im selben WLAN sein. Diese App geöffnet lassen und nicht neu laden, bis die Verbindung steht.</p>
+    <section class="koppel-schritt">
+      <h3 class="dialog-zwischen">1. Diesen Code in der Lagekarte einlesen</h3>
+      <p class="hinweis">Dort „⇆ Geräte verbinden“ und dann „Ohne Internet koppeln“ tippen.</p>
+      <div class="qr qr-klein" id="of-qr"></div>
+      <button class="knopf" id="of-speichern">⤓ Als Datei speichern</button>
+    </section>
+    <section class="koppel-schritt">
+      <h3 class="dialog-zwischen">2. Antwort der Lagekarte einlesen</h3>
+      <div class="kamera" id="of-kamera" hidden>
+        <video id="of-video" playsinline muted></video>
+        <div class="kamera-rahmen"></div>
+      </div>
+      <div class="aktionen">
+        <button class="knopf" id="of-kamera-btn">📷 Kamera starten</button>
+        <label class="knopf">🗎 Datei oder Bild wählen<input type="file" id="of-datei" accept=".txt,text/plain,image/*" hidden></label>
+      </div>
+      <label class="feld">Handscanner: hier hineintippen und scannen
+        <input id="of-text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <p class="qrl-status" id="of-status" role="status"></p>
+    </section>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="of-neu">Neu beginnen</button>
+      <button class="knopf" id="of-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-verbinden" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Mit Lagekarte verbinden</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <form id="kv-form" class="koppel-form">
+      <div id="kv-neu" class="koppel-form">
+        <p class="hinweis">In der Lagekarte auf dem anderen Gerät „⇆ Geräte verbinden“ tippen (auf dem Handy unter ☰) und den dort angezeigten Code hier eingeben. Beide Geräte brauchen Internet.</p>
+        <label class="feld">Code
+          <input id="kv-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7M-4PX">
+        </label>
+        <label class="feld">Name dieses Geräts (steht dann in der Lagekarte)
+          <input id="kv-name" autocomplete="off" maxlength="40" placeholder="z. B. PC Funk">
+        </label>
+        <button class="knopf primaer" id="kv-ok" type="submit">Verbinden</button>
+      </div>
+    </form>
+    <div id="kv-da" hidden>
+      <p>Gekoppelt mit der <strong>Lagekarte<span id="kv-einsatz"></span></strong> auf einem anderen Gerät. Dort heißt dieses Gerät „<span id="kv-geraet"></span>“.</p>
+    </div>
+    <p class="qrl-status" id="kv-status" role="status"></p>
+    <div class="aktionen">
+      <button class="knopf" id="kv-offline">Ohne Internet koppeln</button>
+    </div>
+    <div class="aktionen" id="kv-aktionen">
+      <button class="knopf" id="kv-erneut" hidden>Erneut versuchen</button>
+      <button class="knopf" id="kv-lokal">Auf diesem Gerät übergeben</button>
+      <button class="knopf gefahr" id="kv-trennen">Verbindung trennen</button>
+    </div>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="kv-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-loeschen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Vom Gerät löschen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>Die Harke „<strong id="loeschen-name"></strong>“ wird mit allen Ständen von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <p class="hinweis">Vorher als PDF sichern. Weitergegebene Fassungen auf anderen Geräten bleiben erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="loeschen-sichern">⤓ PDF sichern</button>
+      <button class="knopf" id="loeschen-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="loeschen-ok">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-qr-lesen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>QR-Code einlesen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">QR-Codes nacheinander vor die Kamera halten – bei mehreren Codes alle Teile. Oder ein Foto bzw. einen Screenshot wählen.</p>
+    <div class="kamera" id="qrl-kamera" hidden>
+      <video id="qrl-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="qrl-status" id="qrl-status"></p>
+    <div class="start-sicherung">
+      <button class="knopf" id="qrl-kamera-btn">📷 Kamera starten</button>
+      <label class="knopf">🖼 Foto/Bild wählen<input type="file" id="qrl-datei" accept="image/*" multiple hidden></label>
+      <button class="knopf" id="qrl-handy-btn" title="Ein Smartphone als Kamera verwenden – z. B. für einen PC ohne Kamera">📱 Handy als Scanner</button>
+    </div>
+    <div class="handy-koppeln" id="qrl-handy" hidden>
+      <p class="hinweis">Diesen Code mit der Kamera des Smartphones scannen. Die App öffnet sich dort als Scanner; jeder damit gelesene QR-Code kommt hier an. PC und Handy brauchen Internet für den Verbindungsaufbau.</p>
+      <div class="qr qr-klein" id="qrl-handy-qr"></div>
+      <p class="qrl-status" id="qrl-handy-status"></p>
+      <button class="knopf" id="qrl-handy-ende">Verbindung beenden</button>
+    </div>
+    <ul class="qrl-liste" id="qrl-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="qrl-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="qrl-uebernehmen" disabled>Übernehmen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-fernscanner" class="dialog dialog-schmal">
+    <div class="dialog-kopf">
+      <h2>Scanner für PC</h2>
+    </div>
+    <p class="qrl-status" id="fs-status">Verbinde mit dem PC …</p>
+    <div class="kamera" id="fs-kamera" hidden>
+      <video id="fs-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="hinweis">QR-Codes einer Führungsharke oder Kräfteübersicht (vom Bildschirm oder ausgedruckt) vor die Kamera halten – sie werden an den PC übertragen und dort eingelesen.</p>
+    <ul class="qrl-liste" id="fs-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="fs-kamera-btn" hidden>📷 Kamera starten</button>
+      <button class="knopf primaer" id="fs-ende">Beenden</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="meldung" role="status" aria-live="polite"></div>
+
+  <footer class="fuss">
+    Layout nach Vorlage „Führungsharke“ ·
+    Taktische Zeichen: <a href="https://github.com/jonas-koeritz/Taktische-Zeichen" target="_blank" rel="noopener">Jonas Köritz</a>, <a href="LICENSE-Taktische-Zeichen.txt">CC BY 4.0</a>, umgewandelt ·
+    <a href="https://github.com/lukas2138/tz-app-fuehrungsharke" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="anleitung.html">Anleitung</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>
