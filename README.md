@@ -57,7 +57,7 @@ npm test           # Tests
 npm run build      # Typprüfung + Tests + Build nach dist/
 ```
 
-Für einen lokalen Test der Übergabe an die Lagekarte: `VITE_LAGEKARTE_ADRESSE=http://localhost:5174/ npm run dev` (gibt die Übergabe frei).
+Für einen lokalen Test der Übergabe an die Lagekarte: `VITE_LAGEKARTE_ADRESSE=http://localhost:5174/ npm run dev`.
 
 Taktische Zeichen aktualisieren: `python3 werkzeug/zeichen.py <Klon von jonas-koeritz/Taktische-Zeichen>` (braucht `fonttools` und `brotli`).
 
